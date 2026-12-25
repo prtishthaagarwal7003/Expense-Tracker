@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f0eee9">
+  <title>Pennywise - Reports</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="reports">
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="index.html"><span class="brand-mark">P</span><span>Pennywise</span></a>
+      <nav class="nav" aria-label="Main navigation">
+        <a class="nav-link" href="index.html"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3v-9Z"/></svg></span> Overview</a>
+        <a class="nav-link" href="add-expense.html"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg></span> Add expense</a>
+        <a class="nav-link" href="transactions.html"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h14M15 4l3 3-3 3M20 17H6M9 14l-3 3 3 3"/></svg></span> Transactions</a>
+        <a class="nav-link active" href="reports.html"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span> Reports</a>
+      </nav>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Insights</p>
+          <h1>Spending report</h1>
+          <p class="muted">Understand your habits and plan smarter.</p>
+        </div>
+        <button class="button button-secondary" id="export-button" type="button">↓ Export CSV</button>
+      </header>
+
+      <section class="stats-grid report-stats">
+        <article class="stat-card">
+          <span class="stat-label">This month</span>
+          <strong class="stat-value" id="report-month">₹0.00</strong>
+          <span class="stat-detail" id="report-change">Current period</span>
+        </article>
+        <article class="stat-card">
+          <span class="stat-label">Highest category</span>
+          <strong class="stat-value small-value" id="highest-category">—</strong>
+          <span class="stat-detail" id="highest-amount">₹0.00 spent</span>
+        </article>
+        <article class="stat-card budget-stat">
+          <span class="stat-label">Average transaction</span>
+          <strong class="stat-value" id="average-transaction">₹0.00</strong>
+          <span class="stat-detail">This month</span>
+        </article>
+      </section>
+
+      <section class="content-grid report-grid">
+        <article class="panel">
+          <div class="panel-heading">
+            <div><p class="eyebrow">Distribution</p><h2>Category breakdown</h2></div>
+          </div>
+          <div class="donut-wrap">
+            <div class="donut" id="category-donut"><span id="donut-total">₹0</span></div>
+            <div class="donut-legend" id="donut-legend"></div>
+          </div>
+        </article>
+        <article class="panel">
+          <div class="panel-heading">
+            <div><p class="eyebrow">Trend</p><h2>Last 7 days</h2></div>
+            <span class="pill">Daily</span>
+          </div>
+          <div class="line-chart" id="line-chart"></div>
+        </article>
+      </section>
+
+      <section class="panel">
+        <div class="panel-heading">
+          <div><p class="eyebrow">Details</p><h2>Category totals</h2></div>
+        </div>
+        <div class="category-table" id="category-table"></div>
+      </section>
+    </main>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

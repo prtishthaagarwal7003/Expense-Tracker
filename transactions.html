@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f0eee9">
+  <title>Pennywise - Transactions</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="transactions">
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="index.html"><span class="brand-mark">P</span><span>Pennywise</span></a>
+      <nav class="nav" aria-label="Main navigation">
+        <a class="nav-link" href="index.html"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3v-9Z"/></svg></span> Overview</a>
+        <a class="nav-link" href="add-expense.html"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg></span> Add expense</a>
+        <a class="nav-link active" href="transactions.html"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h14M15 4l3 3-3 3M20 17H6M9 14l-3 3 3 3"/></svg></span> Transactions</a>
+        <a class="nav-link" href="reports.html"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span> Reports</a>
+      </nav>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Expense history</p>
+          <h1>Transactions</h1>
+          <p class="muted">Search, filter, and review every expense.</p>
+        </div>
+        <a class="button button-primary" href="add-expense.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Add expense</a>
+      </header>
+
+      <section class="panel filter-panel">
+        <label class="search-field">
+          <span aria-hidden="true">⌕</span>
+          <input id="search-input" type="search" placeholder="Search transactions...">
+        </label>
+        <label class="compact-field">
+          <span>Category</span>
+          <select id="category-filter">
+            <option value="all">All categories</option>
+            <option>Food & Dining</option>
+            <option>Transport</option>
+            <option>Shopping</option>
+            <option>Housing</option>
+            <option>Entertainment</option>
+            <option>Health</option>
+            <option>Education</option>
+            <option>Other</option>
+          </select>
+        </label>
+        <label class="compact-field">
+          <span>Period</span>
+          <select id="period-filter">
+            <option value="all">All time</option>
+            <option value="month">This month</option>
+            <option value="week">This week</option>
+          </select>
+        </label>
+      </section>
+
+      <section class="panel transaction-table-panel">
+        <div class="table-summary">
+          <strong id="transaction-count">0 expenses</strong>
+          <span id="filtered-total">₹0.00 total</span>
+        </div>
+        <div class="transaction-list table-list" id="all-transactions"></div>
+        <div class="empty-state" id="empty-state" hidden>
+          <span>⌕</span>
+          <h2>No transactions found</h2>
+          <p>Try changing your filters or add a new expense.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
