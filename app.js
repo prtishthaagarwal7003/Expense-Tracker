@@ -1,4 +1,7 @@
 const STORAGE_KEY = "pennywise-expenses";
+const AUTH_DB_NAME = "pennywise-auth";
+const AUTH_DB_VERSION = 1;
+const SESSION_KEY = "pennywise-session";
 const BUDGET = 5000;
 const categoryColors = {
   "Food & Dining": "#456b5a",
@@ -31,6 +34,175 @@ const seedExpenses = [
   { id: "seed-7", description: "Apartment rent", amount: 1250.00, category: "Housing", date: todayOffset(11), method: "Bank transfer", notes: "" },
   { id: "seed-8", description: "Dinner with friends", amount: 68.20, category: "Food & Dining", date: todayOffset(14), method: "Credit card", notes: "" }
 ];
+
+function openAuthDatabase() {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open(AUTH_DB_NAME, AUTH_DB_VERSION);
+    request.onupgradeneeded = () => {
+      const database = request.result;
+      if (!database.objectStoreNames.contains("users")) {
+        database.createObjectStore("users", { keyPath: "email" });
+      }
+    };
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+}
+
+function authTransaction(mode, operation) {
+  return openAuthDatabase().then((database) => new Promise((resolve, reject) => {
+    const transaction = database.transaction("users", mode);
+    const store = transaction.objectStore("users");
+    const request = operation(store);
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+    transaction.oncomplete = () => database.close();
+  }));
+}
+
+function getUser(email) {
+  return authTransaction("readonly", (store) => store.get(email));
+}
+
+function createUser(user) {
+  return authTransaction("readwrite", (store) => store.add(user));
+}
+
+function bytesToHex(bytes) {
+  return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+function hexToBytes(hex) {
+  return new Uint8Array(hex.match(/.{2}/g).map((byte) => parseInt(byte, 16)));
+}
+
+async function hashPassword(password, saltHex) {
+  const salt = saltHex ? hexToBytes(saltHex) : crypto.getRandomValues(new Uint8Array(16));
+  const keyMaterial = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(password),
+    "PBKDF2",
+    false,
+    ["deriveBits"]
+  );
+  const bits = await crypto.subtle.deriveBits({
+    name: "PBKDF2",
+    salt,
+    iterations: 100000,
+    hash: "SHA-256"
+  }, keyMaterial, 256);
+  return {
+    hash: bytesToHex(new Uint8Array(bits)),
+    salt: bytesToHex(salt)
+  };
+}
+
+function setSession(user) {
+  sessionStorage.setItem(SESSION_KEY, JSON.stringify({
+    name: user.name,
+    email: user.email
+  }));
+}
+
+function getSession() {
+  try {
+    return JSON.parse(sessionStorage.getItem(SESSION_KEY));
+  } catch (_) {
+    return null;
+  }
+}
+
+function requireAuth() {
+  if (!getSession()) {
+    window.location.replace("auth.html");
+    return false;
+  }
+  return true;
+}
+
+function renderUser() {
+  const session = getSession();
+  if (!session) return;
+  const name = document.querySelector("#user-name");
+  const logout = document.querySelector("#logout-button");
+  if (name) name.textContent = session.name;
+  if (logout) {
+    logout.addEventListener("click", () => {
+      sessionStorage.removeItem(SESSION_KEY);
+      window.location.replace("auth.html");
+    });
+  }
+}
+
+function setAuthError(id, message) {
+  document.querySelector(id).textContent = message;
+}
+
+async function renderAuthPage() {
+  if (getSession()) {
+    window.location.replace("index.html");
+    return;
+  }
+
+  const tabs = document.querySelectorAll("[data-auth-tab]");
+  const panels = document.querySelectorAll("[data-auth-panel]");
+  tabs.forEach((tab) => tab.addEventListener("click", () => {
+    const mode = tab.dataset.authTab;
+    tabs.forEach((item) => {
+      const active = item === tab;
+      item.classList.toggle("active", active);
+      item.setAttribute("aria-selected", String(active));
+    });
+    panels.forEach((panel) => {
+      panel.hidden = panel.dataset.authPanel !== mode;
+    });
+    setAuthError("#login-error", "");
+    setAuthError("#signup-error", "");
+  }));
+
+  document.querySelector("#login-form").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    const email = data.get("email").trim().toLowerCase();
+    setAuthError("#login-error", "");
+    try {
+      const user = await getUser(email);
+      if (!user) throw new Error("No account found for this email.");
+      const result = await hashPassword(data.get("password"), user.salt);
+      if (result.hash !== user.passwordHash) throw new Error("Incorrect email or password.");
+      setSession(user);
+      window.location.replace("index.html");
+    } catch (error) {
+      setAuthError("#login-error", error.message || "Unable to log in.");
+    }
+  });
+
+  document.querySelector("#signup-form").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    const email = data.get("email").trim().toLowerCase();
+    const name = data.get("name").trim();
+    setAuthError("#signup-error", "");
+    try {
+      if (!name) throw new Error("Please enter your full name.");
+      if (await getUser(email)) throw new Error("An account already exists for this email.");
+      const result = await hashPassword(data.get("password"));
+      await createUser({
+        email,
+        name,
+        passwordHash: result.hash,
+        salt: result.salt,
+        createdAt: new Date().toISOString()
+      });
+      setSession({ email, name });
+      window.location.replace("index.html");
+    } catch (error) {
+      setAuthError("#signup-error", error.message || "Unable to create your account.");
+    }
+  });
+}
 
 function todayOffset(days) {
   const date = new Date();
@@ -301,9 +473,15 @@ function renderReports(expenses) {
   });
 }
 
-document.addEventListener("DOMContentLoaded", () => {
-  const expenses = loadExpenses();
+document.addEventListener("DOMContentLoaded", async () => {
   const page = document.body.dataset.page;
+  if (page === "auth") {
+    await renderAuthPage();
+    return;
+  }
+  if (!requireAuth()) return;
+  renderUser();
+  const expenses = loadExpenses();
   if (page === "dashboard") renderDashboard(expenses);
   if (page === "add") renderAddPage(expenses);
   if (page === "transactions") renderTransactions(expenses);

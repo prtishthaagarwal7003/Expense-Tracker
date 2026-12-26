@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f0eee9">
+  <title>Pennywise - Welcome</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="auth" class="auth-page">
+  <main class="auth-shell">
+    <section class="auth-intro">
+      <a class="brand auth-brand" href="auth.html"><span class="brand-mark">P</span><span>Pennywise</span></a>
+      <div>
+        <p class="eyebrow">Your money, clearly managed</p>
+        <h1>Build better spending habits.</h1>
+        <p>Keep expenses, budgets, and monthly insights in one private workspace.</p>
+      </div>
+    </section>
+
+    <section class="auth-card">
+      <div class="auth-tabs" role="tablist" aria-label="Authentication">
+        <button class="auth-tab active" type="button" data-auth-tab="login" role="tab" aria-selected="true">Log in</button>
+        <button class="auth-tab" type="button" data-auth-tab="signup" role="tab" aria-selected="false">Sign up</button>
+      </div>
+
+      <form class="auth-form" id="login-form" data-auth-panel="login">
+        <div>
+          <p class="eyebrow">Welcome back</p>
+          <h2>Log in to Pennywise</h2>
+        </div>
+        <label class="field">
+          <span>Email address</span>
+          <input type="email" name="email" autocomplete="email" required>
+        </label>
+        <label class="field">
+          <span>Password</span>
+          <input type="password" name="password" autocomplete="current-password" minlength="8" required>
+        </label>
+        <button class="button button-primary auth-submit" type="submit">Log in</button>
+        <p class="auth-error" id="login-error" role="alert"></p>
+      </form>
+
+      <form class="auth-form" id="signup-form" data-auth-panel="signup" hidden>
+        <div>
+          <p class="eyebrow">Create your account</p>
+          <h2>Start using Pennywise</h2>
+        </div>
+        <label class="field">
+          <span>Full name</span>
+          <input type="text" name="name" autocomplete="name" maxlength="80" required>
+        </label>
+        <label class="field">
+          <span>Email address</span>
+          <input type="email" name="email" autocomplete="email" required>
+        </label>
+        <label class="field">
+          <span>Password</span>
+          <input type="password" name="password" autocomplete="new-password" minlength="8" required>
+          <small>Use at least 8 characters.</small>
+        </label>
+        <button class="button button-primary auth-submit" type="submit">Create account</button>
+        <p class="auth-error" id="signup-error" role="alert"></p>
+      </form>
+    </section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
